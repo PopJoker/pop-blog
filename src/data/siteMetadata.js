@@ -34,9 +34,9 @@ const siteMetadata = {
     provider: 'giscus',
     giscusConfig: {
       repo: import.meta.env.PUBLIC_GISCUS_REPO || 'PopJoker/pop-blog',
-      repositoryId: import.meta.env.PUBLIC_GISCUS_REPOSITORY_ID || 'R_kgDOR6WiDw',
+      repositoryId: import.meta.env.PUBLIC_GISCUS_REPOSITORY_ID || 'R_kgDOWIXrYA',
       category: import.meta.env.PUBLIC_GISCUS_CATEGORY || 'General',
-      categoryId: import.meta.env.PUBLIC_GISCUS_CATEGORY_ID || 'DIC_kwDOR6WiD84C6JW4',
+      categoryId: import.meta.env.PUBLIC_GISCUS_CATEGORY_ID || 'DIC_kwDOWIXrYM4DMxHb',
       mapping: 'pathname',
       reactions: '1',
       metadata: '0',

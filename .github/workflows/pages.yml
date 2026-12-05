@@ -28,9 +28,9 @@ jobs:
       - run: npm run build
         env:
           PUBLIC_GISCUS_REPO: PopJoker/pop-blog
-          PUBLIC_GISCUS_REPOSITORY_ID: R_kgDOR6WiDw
+          PUBLIC_GISCUS_REPOSITORY_ID: R_kgDOWIXrYA
           PUBLIC_GISCUS_CATEGORY: General
-          PUBLIC_GISCUS_CATEGORY_ID: DIC_kwDOR6WiD84C6JW4
+          PUBLIC_GISCUS_CATEGORY_ID: DIC_kwDOWIXrYM4DMxHb
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist

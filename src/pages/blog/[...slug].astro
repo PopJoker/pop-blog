@@ -20,6 +20,7 @@ const next = allPosts[index - 1];
 const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 const date = post.data.date.toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' });
 const giscus = siteMetadata.comments?.giscusConfig;
+const giscusConfigured = Boolean(giscus?.repo && giscus?.repositoryId && giscus?.categoryId);
 ---
 <BaseLayout title={post.data.title} description={post.data.summary ?? siteMetadata.description}>
 	<article class="mx-auto max-w-5xl">
@@ -39,10 +40,10 @@ const giscus = siteMetadata.comments?.giscusConfig;
 			{next && <a class="max-w-[48%] text-right text-primary-500" href={`${base}blog/${next.id}/`}>{next.data.title} →</a>}
 		</div>
 		{post.data.canonicalUrl && <p class="text-xs text-gray-500">原文連結：<a href={post.data.canonicalUrl}>{post.data.canonicalUrl}</a></p>}
-		{giscus?.repo && giscus?.repositoryId && giscus?.categoryId && <section class="mt-10 border-t border-gray-200 pt-8 dark:border-gray-800"><h2 class="mb-5 text-xl font-bold">交流討論</h2><div class="giscus"></div></section>}
+		{giscus?.repo && <section class="mt-10 border-t border-gray-200 pt-8 dark:border-gray-800"><h2 class="mb-5 text-xl font-bold">交流討論</h2>{giscusConfigured ? <div class="giscus"></div> : <p class="text-sm text-gray-500">討論區尚未完成設定，請稍後再試。</p>}</section>}
 	</article>
 </BaseLayout>
-{giscus?.repo && giscus?.repositoryId && giscus?.categoryId && <script define:vars={{ giscus }}>
+{giscusConfigured && <script define:vars={{ giscus }}>
 	const host = document.querySelector('.giscus');
 	if (host) {
 		const script = document.createElement('script');
