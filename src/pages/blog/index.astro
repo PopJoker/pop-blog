@@ -12,5 +12,5 @@ const pageCount = Math.max(1, Math.ceil(posts.length / perPage));
 	<div class="enter-stagger divide-y divide-gray-200 dark:divide-gray-800">
 		{posts.slice(0, perPage).map((post) => <article class="py-7"><time class="text-sm text-gray-500">{post.data.date.toLocaleDateString('zh-TW')}</time><h2 class="mt-2 text-2xl font-bold"><a class="hover:text-primary-500" href={`${base}blog/${post.id}/`}>{post.data.title}</a></h2><p class="mt-2 leading-7 text-gray-600 dark:text-gray-400">{post.data.summary}</p><div class="mt-3 flex flex-wrap gap-2">{post.data.tags.map((tag) => <a class="text-sm text-primary-500" href={`${base}tags/${slugify(tag)}/`}>#{tag}</a>)}</div></article>)}
 	</div>
-	{pageCount > 1 && <nav class="mt-8 flex justify-center gap-3" aria-label="文章分頁">{Array.from({ length: pageCount }, (_, i) => <a class="rounded-lg border border-gray-300 px-4 py-2 dark:border-gray-700" href={i === 0 ? `${base}blog/` : `${base}blog/page/${i + 1}/`}>{i + 1}</a>)}</nav>}
+	{pageCount > 1 && <nav class="mt-8 flex flex-wrap justify-center gap-2" aria-label="文章分頁">{Array.from({ length: pageCount }, (_, i) => <a class="rounded-lg border border-gray-300 px-3 py-2 sm:px-4 dark:border-gray-700" href={i === 0 ? `${base}blog/` : `${base}blog/page/${i + 1}/`}>{i + 1}</a>)}</nav>}
 </BaseLayout>
