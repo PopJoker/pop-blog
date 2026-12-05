@@ -15,7 +15,7 @@ if (!Number.isInteger(current) || current < 2 || current > pageCount) throw new 
 const pagePosts = posts.slice((current - 1) * perPage, current * perPage);
 ---
 <BaseLayout title={`Blog · Page ${current}`}>
-	<header class="border-b border-gray-200 pb-8 dark:border-gray-800"><h1 class="text-4xl font-black">All Posts</h1><p class="mt-3 text-gray-500">Page {current} of {pageCount}</p></header>
-	<div class="divide-y divide-gray-200 dark:divide-gray-800">{pagePosts.map((post) => <article class="py-7"><time class="text-sm text-gray-500">{post.data.date.toLocaleDateString('zh-TW')}</time><h2 class="mt-2 text-2xl font-bold"><a class="hover:text-primary-500" href={`${base}blog/${post.id}/`}>{post.data.title}</a></h2><p class="mt-2 leading-7 text-gray-600 dark:text-gray-400">{post.data.summary}</p></article>)}</div>
+	<header class="border-b border-gray-200 pb-8 dark:border-gray-800"><h1 class="text-3xl font-black sm:text-4xl">All Posts</h1><p class="mt-3 text-gray-500">Page {current} of {pageCount}</p></header>
+	<div class="divide-y divide-gray-200 dark:divide-gray-800">{pagePosts.map((post) => <article class="min-w-0 py-6 sm:py-7"><time class="text-sm text-gray-500">{post.data.date.toLocaleDateString('zh-TW')}</time><h2 class="mt-2 break-words text-xl font-bold sm:text-2xl"><a class="hover:text-primary-500" href={`${base}blog/${post.id}/`}>{post.data.title}</a></h2><p class="mt-2 break-words leading-7 text-gray-600 dark:text-gray-400">{post.data.summary}</p></article>)}</div>
 	<nav class="mt-8 flex flex-wrap justify-center gap-2" aria-label="文章分頁"><a class="rounded-lg border border-gray-300 px-3 py-2 sm:px-4 dark:border-gray-700" href={current === 2 ? `${base}blog/` : `${base}blog/page/${current - 1}/`}>← Previous</a>{current < pageCount + 1 && <a class="rounded-lg border border-gray-300 px-3 py-2 sm:px-4 dark:border-gray-700" href={`${base}blog/page/${current + 1}/`}>Next →</a>}</nav>
 </BaseLayout>
