@@ -25,7 +25,7 @@ a { text-decoration: none; }
 button { cursor: pointer; }
 .prose { max-width: none; }
 .prose a { color: var(--color-primary-500); }
-.prose pre { overflow-x: auto; border-radius: .75rem; }
+.prose pre { max-width: 100%; overflow-x: auto; border-radius: .75rem; }
 
 @view-transition { navigation: auto; }
 ::view-transition-old(root),
