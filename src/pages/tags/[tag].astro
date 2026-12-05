@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { slugify } from '../../utils/slug';
+const base = import.meta.env.BASE_URL;
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+export async function getStaticPaths() {
+	const allPosts = await getCollection('blog', ({ data }) => !data.draft);
+	const allTags = [...new Set(allPosts.flatMap((post) => post.data.tags))];
+	return allTags.map((tag) => ({ params: { tag: slugify(tag) }, props: { tag } }));
+}
+const { tag } = Astro.props;
+const taggedPosts = posts.filter((post) => post.data.tags.some((value) => slugify(value) === slugify(tag)));
+---
+<BaseLayout title={`Tag: ${tag}`}>
+	<header class="border-b border-gray-200 pb-8 dark:border-gray-800"><a class="text-sm text-primary-500" href={`${base}tags/`}>← All tags</a><h1 class="mt-4 text-4xl font-black">#{taggedPosts[0]?.data.tags.find((value) => slugify(value) === slugify(tag)) ?? tag}</h1><p class="mt-2 text-gray-500">{taggedPosts.length} 篇文章</p></header>
+	<div class="divide-y divide-gray-200 dark:divide-gray-800">{taggedPosts.map((post) => <article class="py-7"><time class="text-sm text-gray-500">{post.data.date.toLocaleDateString('zh-TW')}</time><h2 class="mt-2 text-2xl font-bold"><a class="hover:text-primary-500" href={`${base}blog/${post.id}/`}>{post.data.title}</a></h2><p class="mt-2 leading-7 text-gray-600 dark:text-gray-400">{post.data.summary}</p></article>)}</div>
+</BaseLayout>

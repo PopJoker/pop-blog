@@ -1,0 +1,24 @@
+
+  <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+      <title>PopJ0ker | Dev Blog</title>
+      <link>https://popjoker.github.io/pop-blog/blog</link>
+      <description>Code, Notes, and Dev Journals.</description>
+      <language>zh-TW</language>
+      <managingEditor>mavericktu0@gmail.com (Maverick Tu)</managingEditor>
+      <webMaster>mavericktu0@gmail.com (Maverick Tu)</webMaster>
+      <lastBuildDate>Wed, 20 May 2026 00:00:00 GMT</lastBuildDate>
+      <atom:link href="https://popjoker.github.io/pop-blog/tags/javascript/feed.xml" rel="self" type="application/rss+xml"/>
+      
+  <item>
+    <guid>https://popjoker.github.io/pop-blog/blog/dijkstra_visualizer</guid>
+    <title>Dijkstra Map 路徑規劃視覺化架構與開發筆記</title>
+    <link>https://popjoker.github.io/pop-blog/blog/dijkstra_visualizer</link>
+    <description>本專案利用純前端技術與非同步計算，打造一個具備流暢互動體驗、即時演算法動畫，且直接整合真實世界地圖資料的 Dijkstra 最短路徑視覺化系統。</description>
+    <pubDate>Wed, 20 May 2026 00:00:00 GMT</pubDate>
+    <author>mavericktu0@gmail.com (Maverick Tu)</author>
+    <category>JavaScript</category><category>Leaflet</category><category>Web Workers</category><category>Algorithm</category>
+  </item>
+
+    </channel>
+  </rss>

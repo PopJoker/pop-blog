@@ -1,0 +1,120 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import InstallPrompt from "../components/InstallPrompt.astro";
+import { InteractiveGrid } from "../components/InteractiveGrid.tsx";
+import siteMetadata from "../data/siteMetadata.js";
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+const { title = siteMetadata.title, description = siteMetadata.description } =
+	Astro.props;
+const pathname = Astro.url.pathname.startsWith(import.meta.env.BASE_URL)
+	? Astro.url.pathname.slice(import.meta.env.BASE_URL.length - 1)
+	: Astro.url.pathname;
+const canonical = `${siteMetadata.siteUrl}${pathname}`;
+---
+
+<!doctype html>
+<html lang="zh-TW" class="scroll-smooth">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="description" content={description} />
+		<meta
+			name="google-site-verification"
+			content="IDgmB4YrHZvbv9RBWUWc5rUYrX8D-MdGf4lt23ubu24"
+		/>
+		<meta name="theme-color" content="#111827" />
+		<link rel="canonical" href={canonical} />
+		<link
+			rel="icon"
+			href={`${import.meta.env.BASE_URL}static/favicons/favicon.ico`}
+		/>
+		<link
+			rel="apple-touch-icon"
+			href={`${import.meta.env.BASE_URL}static/favicons/apple-touch-icon.png`}
+		/>
+		<link
+			rel="manifest"
+			href={`${import.meta.env.BASE_URL}static/favicons/site.webmanifest`}
+		/>
+		<link
+			rel="alternate"
+			type="application/rss+xml"
+			title="PopJ0ker | Dev Blog"
+			href={`${import.meta.env.BASE_URL}feed.xml`}
+		/>
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta
+			property="og:image"
+			content={`${siteMetadata.siteUrl}/static/images/twitter-card.png`}
+		/>
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<title>{title === siteMetadata.title ? title : `${title} | ${siteMetadata.title}`}</title>
+		<script is:inline>
+			const savedTheme = localStorage.getItem("theme");
+			const dark = savedTheme
+				? savedTheme === "dark"
+				: matchMedia("(prefers-color-scheme: dark)").matches;
+			document.documentElement.classList.toggle("dark", dark);
+		</script>
+	</head>
+	<body class="min-h-screen bg-white text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100">
+		<InteractiveGrid client:load />
+		<Header />
+		<main class="mx-auto min-h-[70vh] w-full max-w-6xl px-5 py-10 sm:px-8" style="view-transition-name: page-content">
+			{" "}
+			<slot />{" "}
+		</main>
+		<Footer />
+		<InstallPrompt />
+		<script>
+			document
+				.querySelectorAll("[data-theme-toggle]")
+				.forEach((themeButton) =>
+					themeButton.addEventListener("click", () => {
+						const dark =
+							!document.documentElement.classList.contains(
+								"dark",
+							);
+						document.documentElement.classList.toggle("dark", dark);
+						localStorage.setItem("theme", dark ? "dark" : "light");
+						window.dispatchEvent(
+							new CustomEvent("themechange", {
+								detail: { dark },
+							}),
+						);
+						document
+							.querySelectorAll("[data-theme-toggle]")
+							.forEach((button) => {
+								button.setAttribute(
+									"aria-label",
+									dark ? "切換淺色模式" : "切換深色模式",
+								);
+							});
+					}),
+				);
+			const menuButton = document.querySelector("[data-menu-toggle]");
+			const menu = document.querySelector("[data-mobile-menu]");
+			menuButton?.addEventListener("click", () => {
+				const open = menu?.classList.toggle("is-open") ?? false;
+				menuButton.setAttribute("aria-expanded", String(open));
+			});
+			menu?.querySelectorAll("a").forEach((link) =>
+				link.addEventListener("click", () => {
+					menu.classList.remove("is-open");
+					menuButton?.setAttribute("aria-expanded", "false");
+				}),
+			);
+		</script>
+	</body>
+</html>

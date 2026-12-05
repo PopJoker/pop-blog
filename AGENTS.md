@@ -1,3 +1,6 @@
+## 首要
+請一律使用繁體中文（台灣用語）與我對話及撰寫程式註解。
+
 ## Development
 
 When starting the dev server, use background mode:

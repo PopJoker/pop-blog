@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import projectData from '../data/projectsData.json';
+import { slugify } from '../utils/slug';
+const base = import.meta.env.BASE_URL;
+const projects = projectData.projects;
+const siteBasePath = base.replace(/^\/+|\/+$/g, '');
+const imageUrl = (path: string) => {
+	const normalizedPath = path.replace(/^\/+/, '');
+	return normalizedPath.startsWith(`${siteBasePath}/`) ? `/${normalizedPath}` : `${base}${normalizedPath}`;
+};
+---
+<BaseLayout title="Projects">
+	<header class="enter-up border-b border-gray-200 pb-8 dark:border-gray-800"><h1 class="text-4xl font-black">Projects</h1><p class="mt-3 text-lg leading-7 text-gray-500">這裡紀錄了我的開發作品與技術實驗，每個專案都是一次成長的印記。</p></header>
+	<div class="enter-stagger mt-8 grid gap-6 md:grid-cols-2">{projects.map((project) => <article class="group overflow-hidden rounded-2xl border border-gray-200 bg-white/60 transition hover:-translate-y-1 hover:shadow-xl dark:border-gray-800 dark:bg-gray-900/50">{project.imgSrc && <a href={project.href?.startsWith('http') ? project.href : `${base}${project.href?.replace(/^\//, '')}`}><img src={imageUrl(project.imgSrc)} alt={project.title} class="aspect-video w-full object-cover" loading="lazy" /></a>}<div class="p-6"><h2 class="text-xl font-bold"><a class="group-hover:text-primary-500" href={project.href?.startsWith('http') ? project.href : `${base}${project.href?.replace(/^\//, '')}`}>{project.title}</a></h2><p class="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-400">{project.description}</p><div class="mt-4 flex flex-wrap gap-2">{project.tags?.map((tag) => <a href={`${base}tags/${slugify(tag)}/`} class="rounded-full bg-primary-500/10 px-3 py-1 text-xs text-primary-600 dark:text-primary-300">{tag}</a>)}</div></div></article>)}</div>
+</BaseLayout>

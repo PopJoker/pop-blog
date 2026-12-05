@@ -1,0 +1,36 @@
+<aside data-install-banner class="fixed inset-x-4 bottom-4 z-50 mx-auto hidden max-w-md rounded-2xl border border-gray-200 bg-white p-4 shadow-2xl dark:border-gray-700 dark:bg-gray-900" aria-label="安裝 Pop Blog">
+	<div class="flex items-center gap-3"><img src={`${import.meta.env.BASE_URL}static/favicons/android-chrome-96x96.png`} width="48" height="48" alt="" class="h-12 w-12 rounded-xl" /><div class="min-w-0 flex-1"><p class="font-bold">安裝 PopJ0ker Workshop</p><p data-install-copy class="text-sm text-gray-500">將網站加入主畫面，方便下次閱讀。</p></div></div>
+	<div class="mt-3 flex justify-end gap-2"><button data-install-dismiss class="rounded-lg px-3 py-2 text-sm text-gray-500">稍後</button><button data-install-app class="hidden rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white">安裝</button></div>
+</aside>
+<script>
+	let installPrompt;
+	const banner = document.querySelector('[data-install-banner]');
+	const installButton = document.querySelector('[data-install-app]');
+	const copy = document.querySelector('[data-install-copy]');
+	const isStandalone = matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+	const dismissedAt = Number(localStorage.getItem('pwa-install-dismissed') ?? 0);
+	const canShow = !isStandalone && Date.now() - dismissedAt > 24 * 60 * 60 * 1000;
+	const isIOS = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) && !window.MSStream;
+	if (canShow && isIOS) {
+		if (copy) copy.textContent = '點擊瀏覽器的分享按鈕，再選擇「加入主畫面」。';
+		banner?.classList.remove('hidden');
+	}
+	window.addEventListener('beforeinstallprompt', (event) => {
+		if (!canShow) return;
+		event.preventDefault();
+		installPrompt = event;
+		installButton?.classList.remove('hidden');
+		banner?.classList.remove('hidden');
+	});
+	document.querySelector('[data-install-app]')?.addEventListener('click', async () => {
+		if (!installPrompt) return;
+		await installPrompt.prompt();
+		const choice = await installPrompt.userChoice;
+		installPrompt = null;
+		if (choice.outcome === 'accepted') banner?.classList.add('hidden');
+	});
+	document.querySelector('[data-install-dismiss]')?.addEventListener('click', () => {
+		localStorage.setItem('pwa-install-dismissed', String(Date.now()));
+		banner?.classList.add('hidden');
+	});
+</script>

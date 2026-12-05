@@ -1,0 +1,24 @@
+
+  <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+      <title>PopJ0ker | Dev Blog</title>
+      <link>https://popjoker.github.io/pop-blog/blog</link>
+      <description>Code, Notes, and Dev Journals.</description>
+      <language>zh-TW</language>
+      <managingEditor>mavericktu0@gmail.com (Maverick Tu)</managingEditor>
+      <webMaster>mavericktu0@gmail.com (Maverick Tu)</webMaster>
+      <lastBuildDate>Mon, 06 Apr 2026 00:00:00 GMT</lastBuildDate>
+      <atom:link href="https://popjoker.github.io/pop-blog/tags/flutter/feed.xml" rel="self" type="application/rss+xml"/>
+      
+  <item>
+    <guid>https://popjoker.github.io/pop-blog/blog/meney</guid>
+    <title>Meney</title>
+    <link>https://popjoker.github.io/pop-blog/blog/meney</link>
+    <description>Money Manager 是一款以「簡單直覺」為核心的個人財務管理工具，幫助使用者快速記錄支出、設定預算並追蹤財務目標。專案源自真實使用需求，專注於減少繁瑣流程，並透過清晰的視覺化分析與輕量化設計，提升日常記帳的效率與體驗。</description>
+    <pubDate>Mon, 06 Apr 2026 00:00:00 GMT</pubDate>
+    <author>mavericktu0@gmail.com (Maverick Tu)</author>
+    <category>code</category><category>flutter</category><category>supabase</category>
+  </item>
+
+    </channel>
+  </rss>

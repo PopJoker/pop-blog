@@ -1,0 +1,24 @@
+
+  <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+      <title>PopJ0ker | Dev Blog</title>
+      <link>https://popjoker.github.io/pop-blog/blog</link>
+      <description>Software Engineer | Dijkstra Visualization | Web &amp; AI</description>
+      <language>zh-TW</language>
+      <managingEditor>👉改成你的email (Maverick Tu)</managingEditor>
+      <webMaster>👉改成你的email (Maverick Tu)</webMaster>
+      <lastBuildDate>Tue, 08 Mar 2016 00:00:00 GMT</lastBuildDate>
+      <atom:link href="https://popjoker.github.io/pop-blog/tags/markdown/feed.xml" rel="self" type="application/rss+xml"/>
+      
+  <item>
+    <guid>https://popjoker.github.io/pop-blog/blog/code-sample</guid>
+    <title>Sample .md file</title>
+    <link>https://popjoker.github.io/pop-blog/blog/code-sample</link>
+    <description>Example of a markdown file with code blocks and syntax highlighting</description>
+    <pubDate>Tue, 08 Mar 2016 00:00:00 GMT</pubDate>
+    <author>👉改成你的email (Maverick Tu)</author>
+    <category>markdown</category><category>code</category><category>features</category>
+  </item>
+
+    </channel>
+  </rss>

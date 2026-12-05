@@ -1,20 +1,59 @@
 ---
-import { type CollectionEntry, getCollection, render } from 'astro:content';
-import BlogPost from '../../layouts/BlogPost.astro';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import siteMetadata from '../../data/siteMetadata.js';
+import { slugify } from '../../utils/slug';
 
+const base = import.meta.env.BASE_URL;
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 export async function getStaticPaths() {
-	const posts = await getCollection('blog');
-	return posts.map((post) => ({
-		params: { slug: post.id },
-		props: post,
-	}));
+	const posts = await getCollection('blog', ({ data }) => !data.draft);
+	return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
-type Props = CollectionEntry<'blog'>;
-
-const post = Astro.props;
-const { Content } = await render(post);
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const authorEntries = await getCollection('authors');
+const authorNames = post.data.authors.map((id) => authorEntries.find((author) => author.id.toLowerCase() === id.toLowerCase())?.data.name ?? id);
+const index = allPosts.findIndex((item) => item.id === post.id);
+const previous = allPosts[index + 1];
+const next = allPosts[index - 1];
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const date = post.data.date.toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' });
+const giscus = siteMetadata.comments?.giscusConfig;
 ---
-
-<BlogPost {...post.data}>
-	<Content />
-</BlogPost>
+<BaseLayout title={post.data.title} description={post.data.summary ?? siteMetadata.description}>
+	<article class="mx-auto max-w-5xl">
+		<header class="border-b border-gray-200 pb-8 dark:border-gray-800">
+			<a class="text-sm text-primary-500" href={`${base}blog/`}>← Back to blog</a>
+			<h1 class="mt-5 text-4xl font-black leading-tight sm:text-5xl">{post.data.title}</h1>
+			<div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500"><time datetime={post.data.date.toISOString()}>{date}</time>{authorNames.length > 0 && <span>作者：{authorNames.join('、')}</span>}{post.data.lastmod && <span>更新於 {post.data.lastmod.toLocaleDateString('zh-TW')}</span>}</div>
+			{post.data.cover && <img class="mt-6 max-h-[28rem] w-full rounded-2xl object-cover" src={post.data.cover} alt={`${post.data.title} 封面`} />}
+			{post.data.tags.length > 0 && <div class="mt-4 flex flex-wrap gap-2">{post.data.tags.map((tag) => <a class="rounded-full bg-primary-500/10 px-3 py-1 text-xs font-semibold text-primary-600 dark:text-primary-300" href={`${base}tags/${slugify(tag)}/`}>#{tag}</a>)}</div>}
+		</header>
+		<div class="grid gap-10 xl:grid-cols-[minmax(0,1fr)_220px]">
+			<div class="prose prose-lg dark:prose-invert max-w-none py-8"><Content /></div>
+			{toc.length > 0 && <aside class="hidden xl:block"><nav class="sticky top-24 mt-10 rounded-2xl border border-gray-200 p-5 dark:border-gray-800" aria-label="文章目錄"><h2 class="mb-4 text-sm font-bold">目錄導覽</h2><ul class="space-y-2 text-sm">{toc.map((heading) => <li class:list={[heading.depth === 3 && 'pl-3']}><a class="text-gray-500 hover:text-primary-500" href={`#${heading.slug}`}>{heading.text}</a></li>)}</ul></nav></aside>}
+		</div>
+		<div class="flex flex-wrap justify-between gap-5 border-t border-gray-200 py-6 text-sm dark:border-gray-800">
+			{previous ? <a class="max-w-[48%] text-primary-500" href={`${base}blog/${previous.id}/`}>← {previous.data.title}</a> : <span></span>}
+			{next && <a class="max-w-[48%] text-right text-primary-500" href={`${base}blog/${next.id}/`}>{next.data.title} →</a>}
+		</div>
+		{post.data.canonicalUrl && <p class="text-xs text-gray-500">原文連結：<a href={post.data.canonicalUrl}>{post.data.canonicalUrl}</a></p>}
+		{giscus?.repo && giscus?.repositoryId && giscus?.categoryId && <section class="mt-10 border-t border-gray-200 pt-8 dark:border-gray-800"><h2 class="mb-5 text-xl font-bold">交流討論</h2><div class="giscus"></div></section>}
+	</article>
+</BaseLayout>
+{giscus?.repo && giscus?.repositoryId && giscus?.categoryId && <script define:vars={{ giscus }}>
+	const host = document.querySelector('.giscus');
+	if (host) {
+		const script = document.createElement('script');
+		script.src = 'https://giscus.app/client.js';
+		script.async = true;
+		script.crossOrigin = 'anonymous';
+		for (const [key, value] of Object.entries({ repo: giscus.repo, 'repo-id': giscus.repositoryId, category: giscus.category, 'category-id': giscus.categoryId, mapping: 'pathname', 'reactions-enabled': '1', 'emit-metadata': '0', 'input-position': 'top', lang: 'zh-TW' })) script.setAttribute(`data-${key}`, value ?? '');
+		script.setAttribute('data-theme', document.documentElement.classList.contains('dark') ? giscus.darkTheme : giscus.theme);
+		host.appendChild(script);
+		window.addEventListener('themechange', (event) => {
+			host.querySelector('iframe')?.contentWindow?.postMessage({ giscus: { setConfig: { theme: event.detail.dark ? giscus.darkTheme : giscus.theme } } }, 'https://giscus.app');
+		});
+	}
+</script>}

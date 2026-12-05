@@ -1,0 +1,24 @@
+
+  <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+      <title>PopJ0ker | Dev Blog</title>
+      <link>https://popjoker.github.io/pop-blog/blog</link>
+      <description>Code, Notes, and Dev Journals.</description>
+      <language>zh-TW</language>
+      <managingEditor>mavericktu0@gmail.com (Maverick Tu)</managingEditor>
+      <webMaster>mavericktu0@gmail.com (Maverick Tu)</webMaster>
+      <lastBuildDate>Thu, 28 May 2026 00:00:00 GMT</lastBuildDate>
+      <atom:link href="https://popjoker.github.io/pop-blog/tags/playit/feed.xml" rel="self" type="application/rss+xml"/>
+      
+  <item>
+    <guid>https://popjoker.github.io/pop-blog/blog/mc_server</guid>
+    <title>Minecraft Server架構與開發筆記</title>
+    <link>https://popjoker.github.io/pop-blog/blog/mc_server</link>
+    <description>本專案利用 Docker 容器化技術，打造一個高可管理性、具備即時監控通知，且支援內網穿透的 Minecraft 伺服器架構。</description>
+    <pubDate>Thu, 28 May 2026 00:00:00 GMT</pubDate>
+    <author>mavericktu0@gmail.com (Maverick Tu)</author>
+    <category>docker</category><category>minecraft</category><category>ngrok</category><category>playit</category>
+  </item>
+
+    </channel>
+  </rss>

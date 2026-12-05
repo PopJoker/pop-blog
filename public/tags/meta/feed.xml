@@ -1,0 +1,24 @@
+
+  <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+      <title>PopJ0ker | Dev Blog</title>
+      <link>https://popjoker.github.io/pop-blog/blog</link>
+      <description>Code, Notes, and Dev Journals.</description>
+      <language>zh-TW</language>
+      <managingEditor>mavericktu0@gmail.com (Maverick Tu)</managingEditor>
+      <webMaster>mavericktu0@gmail.com (Maverick Tu)</webMaster>
+      <lastBuildDate>Tue, 21 Jul 2026 00:00:00 GMT</lastBuildDate>
+      <atom:link href="https://popjoker.github.io/pop-blog/tags/meta/feed.xml" rel="self" type="application/rss+xml"/>
+      
+  <item>
+    <guid>https://popjoker.github.io/pop-blog/blog/threads_img_wrong</guid>
+    <title>Threads API 圖像發布錯誤紀錄與Url轉址教學</title>
+    <link>https://popjoker.github.io/pop-blog/blog/threads_img_wrong</link>
+    <description>應該不用每篇都長篇大論 所以只是稍微紀錄一下</description>
+    <pubDate>Tue, 21 Jul 2026 00:00:00 GMT</pubDate>
+    <author>mavericktu0@gmail.com (Maverick Tu)</author>
+    <category>Meta</category><category>ThreadsAPI</category><category>wsrv</category>
+  </item>
+
+    </channel>
+  </rss>
