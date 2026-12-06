@@ -281,7 +281,7 @@ export const InteractiveGrid = () => {
   }, [])
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-[-1]">
+    <div className="interactive-grid pointer-events-none fixed inset-0 z-[-1]">
       <div
         ref={containerRef}
         className="absolute inset-0 z-[-2] bg-white transition-colors duration-500 dark:bg-gray-950"
