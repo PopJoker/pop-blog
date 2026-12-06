@@ -54,9 +54,10 @@ const canonical = `${siteMetadata.siteUrl}${pathname}`;
 		<meta property="og:url" content={canonical} />
 		<meta
 			property="og:image"
-			content={`${siteMetadata.siteUrl}/static/images/twitter-card.png`}
+			content={siteMetadata.ogImage}
 		/>
-		<meta name="twitter:card" content="summary_large_image" />
+		<meta property="og:image:alt" content={`${siteMetadata.title} 分享預覽圖片`} />
+		<meta name="twitter:card" content={siteMetadata.twitterCard} />
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
 		<title>{title === siteMetadata.title ? title : `${title} | ${siteMetadata.title}`}</title>

@@ -1,0 +1,24 @@
+---
+interface Props {
+	links: { name: string; href: string }[];
+}
+
+const { links } = Astro.props;
+---
+
+<nav
+	class="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-primary-500"
+	aria-label="社群連結"
+>
+	{
+		links.map((link) => (
+			<a
+				href={link.href}
+				target={link.href.startsWith("mailto:") ? undefined : "_blank"}
+				rel={link.href.startsWith("mailto:") ? undefined : "noreferrer"}
+			>
+				{link.name}
+			</a>
+		))
+	}
+</nav>

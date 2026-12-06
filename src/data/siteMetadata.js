@@ -6,6 +6,8 @@ const siteMetadata = {
   language: 'zh-TW',
   theme: 'system',
   siteUrl: 'https://popjoker.github.io/pop-blog',
+  ogImage: 'https://popjoker.github.io/pop-blog/static/images/twitter-card.png',
+  twitterCard: 'summary_large_image',
   siteRepo: 'https://github.com/PopJoker/pop-blog',
   // 這裡統一使用絕對路徑，確保 GitHub Pages 子目錄能抓到
   siteLogo: `/pop-blog/static/images/logo.png`,
