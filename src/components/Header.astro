@@ -1,14 +1,7 @@
 ---
 import siteMetadata from "../data/siteMetadata.js";
-import { getCollection } from "astro:content";
 const base = import.meta.env.BASE_URL;
-const posts = await getCollection("blog", ({ data }) => !data.draft);
-const searchEntries = posts.map((post) => ({
-	title: post.data.title,
-	summary: post.data.summary ?? "",
-	tags: post.data.tags.join(" "),
-	href: `${base}blog/${post.id}/`,
-}));
+const searchPath = `${base}search.json`;
 const links = [
 	{ title: "Home", href: base },
 	{ title: "Blog", href: `${base}blog/` },
@@ -184,14 +177,45 @@ const links = [
 		color: inherit;
 	}
 </style>
-<script define:vars={{ searchEntries }}>
+<script define:vars={{ searchPath }}>
 	const dialog = document.querySelector("[data-search-dialog]");
 	const input = document.querySelector("[data-search-input]");
 	const results = document.querySelector("[data-search-results]");
-	const renderResults = () => {
+	let searchEntries;
+	let searchEntriesPromise;
+	const loadSearchEntries = () => {
+		if (searchEntries) return Promise.resolve(searchEntries);
+		searchEntriesPromise ??= fetch(searchPath)
+			.then((response) => {
+				if (!response.ok) throw new Error("搜尋索引載入失敗");
+				return response.json();
+			})
+			.then((entries) => {
+				searchEntries = entries;
+				return entries;
+			})
+			.catch((error) => {
+				searchEntriesPromise = undefined;
+				throw error;
+			});
+		return searchEntriesPromise;
+	};
+	const renderResults = async () => {
 		if (!results || !input) return;
+		results.replaceChildren();
+		const loading = document.createElement("li");
+		loading.className = "p-4 text-sm text-gray-500";
+		loading.textContent = "搜尋中…";
+		results.append(loading);
+		let entries;
+		try {
+			entries = await loadSearchEntries();
+		} catch {
+			loading.textContent = "搜尋資料暫時無法載入，請稍後再試。";
+			return;
+		}
 		const query = input.value.trim().toLocaleLowerCase();
-		const matched = searchEntries
+		const matched = entries
 			.filter(
 				(entry) =>
 					!query ||

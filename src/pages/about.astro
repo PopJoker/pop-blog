@@ -12,6 +12,18 @@ const socialLinks = [
 	{ name: 'LinkedIn', href: siteMetadata.linkedin },
 	{ name: 'Email', href: `mailto:${siteMetadata.email}` },
 ];
+const siteRoot = Astro.site ?? Astro.url;
+const profileUrl = new URL(`${base}about/`, siteRoot).toString();
+const structuredData = {
+	'@context': 'https://schema.org',
+	'@type': 'Person',
+	name: 'Maverick Tu',
+	url: profileUrl,
+	image: new URL(`${base}static/images/avatar.png`, siteRoot).toString(),
+	jobTitle: 'MES Engineer',
+	worksFor: { '@type': 'Organization', name: '穩茂' },
+	sameAs: socialLinks.filter((link) => link.href.startsWith('https://')).map((link) => link.href),
+};
 const skills = ['MES 系統', 'React', 'Next.js', 'TypeScript', 'Node.js', 'Dart', 'Flutter', 'Go', 'PostgreSQL', 'Supabase', 'Prisma ORM', 'Zustand', 'Riverpod', 'RESTful API Design', 'CRUD logic optimization', 'PLC 通訊 (Mitsubishi / Siemens)', 'HMI 設計', 'Modbus / TCP', 'RTSP / WebRTC / go2rtc', 'FFmpeg', '設備自動化', 'Docker', 'GitHub Actions', 'Vercel / Netlify', 'Linux CLI', 'Tailwind CSS', 'Framer Motion', 'MDX', 'Technical Writing'];
 const experiences = [
 	{ year: '2026.10 - Present', company: '穩茂', role: 'MES Engineer', desc: '目前投入製造執行系統（MES）相關工程工作。' },
@@ -20,7 +32,7 @@ const experiences = [
 	{ year: '2024', company: '宜蘭大學', role: '電子工程系畢業', desc: '奠定電子電路與程式語言基礎。' },
 ];
 ---
-<BaseLayout title="About Me">
+<BaseLayout title="About Me" structuredData={structuredData}>
 	<div class="grid items-start gap-10 lg:grid-cols-[320px_1fr]">
 		<aside class="enter-up rounded-3xl border border-gray-200 bg-white/60 p-7 text-center shadow-xl dark:border-gray-800 dark:bg-gray-900/50"><img src={`${base}static/images/avatar.png`} alt="Maverick Tu" width="128" height="128" class="mx-auto h-32 w-32 rounded-2xl object-cover" /><h2 class="mt-5 text-2xl font-black">Maverick Tu</h2><p class="mt-1 inline-block rounded-full bg-primary-500/10 px-3 py-1 text-xs font-bold uppercase text-primary-600 dark:text-primary-300">MES Engineer</p><div class="mt-5 space-y-2 text-sm text-gray-600 dark:text-gray-300"><p>📍 Taoyuan, Taiwan</p><p>🎓 NIU Electronic Engineering</p></div><SocialLinks links={socialLinks} /></aside>
 		<div>

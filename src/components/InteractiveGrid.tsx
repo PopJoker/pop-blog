@@ -181,6 +181,8 @@ export const InteractiveGrid = () => {
       /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
       window.innerWidth < 768
     const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let isAnimating = false
 
     const renderer = new Renderer({ dpr, alpha: true })
     const gl = renderer.gl
@@ -254,6 +256,10 @@ export const InteractiveGrid = () => {
     handleResize()
 
     const update = (t: number) => {
+      if (document.hidden || motionQuery.matches) {
+        isAnimating = false
+        return
+      }
       rafRef.current = requestAnimationFrame(update)
       if (!programRef.current || !programRef.current.uniforms.uMouse) return
 
@@ -266,11 +272,30 @@ export const InteractiveGrid = () => {
 
       renderer.render({ scene })
     }
-    rafRef.current = requestAnimationFrame(update)
+    const stopAnimation = () => {
+      if (!isAnimating) return
+      cancelAnimationFrame(rafRef.current)
+      isAnimating = false
+    }
+    const syncAnimation = () => {
+      if (document.hidden || motionQuery.matches) {
+        stopAnimation()
+        return
+      }
+      if (!isAnimating) {
+        isAnimating = true
+        rafRef.current = requestAnimationFrame(update)
+      }
+    }
+    document.addEventListener('visibilitychange', syncAnimation)
+    motionQuery.addEventListener('change', syncAnimation)
+    syncAnimation()
     ctn.appendChild(gl.canvas)
 
     return () => {
-      cancelAnimationFrame(rafRef.current)
+      stopAnimation()
+      document.removeEventListener('visibilitychange', syncAnimation)
+      motionQuery.removeEventListener('change', syncAnimation)
       window.removeEventListener('resize', handleResize)
       window.removeEventListener('mousemove', handleMouseMove)
       observer.disconnect()

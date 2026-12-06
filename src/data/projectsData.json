@@ -2,9 +2,9 @@
   "projects": [
     {
       "title": "Meney",
-      "description": "待更新 - 這是一個關於金融科技或預算管理的創新實驗，專注於使用者體驗與數據視覺化。",
+      "description": "以簡單直覺為核心的個人財務管理工具，支援支出記錄、預算設定與財務目標追蹤。",
       "imgSrc": "/static/images/Meney_Slogan.png",
-      "href": "/blog/meney",
+      "href": "/blog/meney/",
       "tags": [
         "code",
         "flutter",

@@ -11,7 +11,7 @@ export async function getStaticPaths() {
 	const allTags = [...new Set(allPosts.flatMap((post) => post.data.tags))];
 	return allTags.flatMap((tag) => {
 		const totalPages = Math.ceil(allPosts.filter((post) => post.data.tags.some((value) => slugify(value) === slugify(tag))).length / 5);
-		return Array.from({ length: totalPages }, (_, index) => ({ params: { tag: slugify(tag), page: String(index + 1) }, props: { tag } }));
+		return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => ({ params: { tag: slugify(tag), page: String(index + 2) }, props: { tag } }));
 	});
 }
 const { tag } = Astro.props;
@@ -21,7 +21,7 @@ const pagePosts = tagPosts.slice((current - 1) * perPage, current * perPage);
 const displayTag = tagPosts[0]?.data.tags.find((value) => slugify(value) === slugify(tag)) ?? tag;
 ---
 <BaseLayout title={`Tag: ${displayTag}`}>
-	<header class="border-b border-gray-200 pb-8 dark:border-gray-800"><a class="text-sm text-primary-500" href={`${base}tags/${slugify(tag)}/`}>← All posts with #{displayTag}</a><h1 class="mt-4 text-4xl font-black">#{displayTag}</h1><p class="mt-2 text-gray-500">Page {current} of {Math.ceil(tagPosts.length / perPage)}</p></header>
+	<header class="border-b border-gray-200 pb-8 dark:border-gray-800"><a class="text-sm text-primary-500" href={`${base}tags/${slugify(tag)}/`}>← All posts with #{displayTag}</a><div class="mt-4 flex flex-wrap items-baseline justify-between gap-3"><h1 class="text-4xl font-black">#{displayTag}</h1><a class="text-sm text-primary-500" href={`${base}tags/${slugify(tag)}/feed.xml`}>RSS feed</a></div><p class="mt-2 text-gray-500">Page {current} of {Math.ceil(tagPosts.length / perPage)}</p></header>
 	<div class="divide-y divide-gray-200 dark:divide-gray-800">{pagePosts.map((post) => <article class="py-7"><time class="text-sm text-gray-500">{post.data.date.toLocaleDateString('zh-TW')}</time><h2 class="mt-2 text-2xl font-bold"><a class="hover:text-primary-500" href={`${base}blog/${post.id}/`}>{post.data.title}</a></h2><p class="mt-2 leading-7 text-gray-600 dark:text-gray-400">{post.data.summary}</p></article>)}</div>
-	<nav class="mt-8 flex justify-center gap-3" aria-label="標籤文章分頁">{current > 1 && <a class="rounded-lg border border-gray-300 px-4 py-2 dark:border-gray-700" href={current === 2 ? `${base}tags/${slugify(tag)}/` : `${base}tags/${slugify(tag)}/page/${current - 1}/`}>← Previous</a>}{current < Math.ceil(tagPosts.length / perPage) && <a class="rounded-lg border border-gray-300 px-4 py-2 dark:border-gray-700" href={`${base}tags/${slugify(tag)}/page/${current + 1}/`}>Next →</a>}</nav>
+	<nav class="mt-8 flex justify-center gap-3" aria-label="標籤文章分頁">{current > 2 && <a class="rounded-lg border border-gray-300 px-4 py-2 dark:border-gray-700" href={`${base}tags/${slugify(tag)}/page/${current - 1}/`}>← Previous</a>}{current === 2 && <a class="rounded-lg border border-gray-300 px-4 py-2 dark:border-gray-700" href={`${base}tags/${slugify(tag)}/`}>← Previous</a>}{current < Math.ceil(tagPosts.length / perPage) && <a class="rounded-lg border border-gray-300 px-4 py-2 dark:border-gray-700" href={`${base}tags/${slugify(tag)}/page/${current + 1}/`}>Next →</a>}</nav>
 </BaseLayout>

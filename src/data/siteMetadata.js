@@ -4,16 +4,8 @@ const siteMetadata = {
   headerTitle: 'PopJ0ker Workshop',
   description: 'Code, Notes, and Dev Journals.',
   language: 'zh-TW',
-  theme: 'system',
-  siteUrl: 'https://popjoker.github.io/pop-blog',
-  ogImage: 'https://popjoker.github.io/pop-blog/static/images/twitter-card.png',
+  ogImage: '/static/images/twitter-card.png',
   twitterCard: 'summary_large_image',
-  siteRepo: 'https://github.com/PopJoker/pop-blog',
-  // 這裡統一使用絕對路徑，確保 GitHub Pages 子目錄能抓到
-  siteLogo: `/pop-blog/static/images/logo.png`,
-  socialBanner: `/pop-blog/static/images/twitter-card.png`,
-  avatar: `/pop-blog/static/images/avatar.png`,
-  mastodon: 'https://mastodon.social/@mavericktu0',
   email: 'mavericktu0@gmail.com',
   github: 'https://github.com/PopJoker',
   x: 'https://x.com/JokerPop19',
@@ -22,16 +14,6 @@ const siteMetadata = {
   linkedin: 'https://www.linkedin.com/in/maverick-tu-b055a13b3/',
   threads: 'https://www.threads.net/@mt.loop.d_b_duble_g',
   instagram: 'https://www.instagram.com/mt.loop.d_b_duble_g/',
-  locale: 'zh-TW',
-  stickyNav: true,
-  analytics: {
-    umamiAnalytics: {
-      umamiWebsiteId: import.meta.env.PUBLIC_UMAMI_ID,
-    },
-  },
-  newsletter: {
-    provider: 'buttondown',
-  },
   comments: {
     provider: 'giscus',
     giscusConfig: {
@@ -46,12 +28,6 @@ const siteMetadata = {
       darkTheme: 'transparent_dark',
       lang: 'zh-TW', // 改為繁體中文
       inputPosition: 'top', // 留言框放在上面更直觀
-    },
-  },
-  search: {
-    provider: 'kbar',
-    kbarConfig: {
-      searchDocumentsPath: '/pop-blog/search.json',
     },
   },
 }

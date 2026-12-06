@@ -4,6 +4,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 export async function GET(context) {
 	const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+	const base = import.meta.env.BASE_URL;
 	return rss({
 		title: SITE_TITLE,
 		description: SITE_DESCRIPTION,
@@ -12,7 +13,7 @@ export async function GET(context) {
 			title: post.data.title,
 			pubDate: post.data.date,
 			description: post.data.summary ?? '',
-			link: `https://popjoker.github.io/pop-blog/blog/${post.id}/`,
+			link: new URL(`${base}blog/${post.id}/`, context.site).toString(),
 		})),
 	});
 }
