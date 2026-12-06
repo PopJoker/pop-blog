@@ -180,7 +180,10 @@ export const InteractiveGrid = () => {
     const isMobile =
       /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
       window.innerWidth < 768
-    const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+    // 限制桌面背景的像素倍率，降低高解析度螢幕上的 GPU 負載。
+    const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
+    const frameInterval = 1000 / 30
+    let lastRenderTime = 0
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     let isAnimating = false
 
@@ -262,6 +265,8 @@ export const InteractiveGrid = () => {
       }
       rafRef.current = requestAnimationFrame(update)
       if (!programRef.current || !programRef.current.uniforms.uMouse) return
+      if (t - lastRenderTime < frameInterval) return
+      lastRenderTime = t
 
       programRef.current.uniforms.iTime.value = t * 0.001 * 0.2
       smoothMouseRef.current.x += (mouseRef.current.x - smoothMouseRef.current.x) * 0.08
