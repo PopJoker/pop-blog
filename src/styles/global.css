@@ -27,46 +27,33 @@ button { cursor: pointer; }
 .prose a { color: var(--color-primary-500); }
 .prose pre { max-width: 100%; overflow-x: auto; border-radius: .75rem; }
 
-/* 用純 CSS 網格取代 WebGL 背景，保留視覺層次並移除頁面水合工作。 */
-.site-background {
-	position: fixed;
-	inset: 0;
-	z-index: -1;
-	overflow: hidden;
-	pointer-events: none;
-	background: #fff;
-}
-.dark .site-background { background: #030712; }
-.site-background::before {
-	position: absolute;
-	inset: -48px;
-	content: "";
+/* 手機使用靜態網格，避免 WebGL 背景增加耗電與繪製負擔。 */
+.interactive-grid__surface {
 	background-image:
-		linear-gradient(rgba(59, 130, 246, .12) 1px, transparent 1px),
-		linear-gradient(90deg, rgba(59, 130, 246, .12) 1px, transparent 1px);
-	background-size: 36px 36px;
-	mask-image: radial-gradient(ellipse at center, #000 24%, transparent 88%);
-	opacity: .78;
+		linear-gradient(rgba(59, 130, 246, .055) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(59, 130, 246, .055) 1px, transparent 1px);
+	background-size: 28px 28px;
 }
-.dark .site-background::before {
+.dark .interactive-grid__surface {
 	background-image:
-		linear-gradient(rgba(96, 165, 250, .11) 1px, transparent 1px),
-		linear-gradient(90deg, rgba(96, 165, 250, .11) 1px, transparent 1px);
-	opacity: .62;
-}
-.site-background::after {
-	position: absolute;
-	inset: 0;
-	content: "";
-	background: radial-gradient(ellipse at 50% 25%, rgba(96, 165, 250, .09), transparent 58%);
-}
-.dark .site-background::after {
-	background: radial-gradient(ellipse at 50% 25%, rgba(37, 99, 235, .12), transparent 58%);
+		linear-gradient(rgba(96, 165, 250, .07) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(96, 165, 250, .07) 1px, transparent 1px);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-	.site-background::before { animation: grid-drift 90s linear infinite; }
-	@keyframes grid-drift { to { transform: translate3d(36px, 36px, 0); } }
+@media (max-width: 767px) {
+	.interactive-grid { display: none; }
+	body {
+		background-image:
+			linear-gradient(rgba(59, 130, 246, .055) 1px, transparent 1px),
+			linear-gradient(90deg, rgba(59, 130, 246, .055) 1px, transparent 1px);
+		background-size: 28px 28px;
+		background-attachment: fixed;
+	}
+	html.dark body {
+		background-image:
+			linear-gradient(rgba(96, 165, 250, .07) 1px, transparent 1px),
+			linear-gradient(90deg, rgba(96, 165, 250, .07) 1px, transparent 1px);
+	}
 }
 
 @view-transition { navigation: auto; }
