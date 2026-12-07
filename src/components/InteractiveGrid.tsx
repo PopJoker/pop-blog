@@ -11,7 +11,6 @@ export const InteractiveGrid = () => {
     const ctn = containerRef.current
     if (!canvas || !ctn) return
 
-    // 1. 手機與平板直接不渲染，省電又省效能
     const isMobile =
       /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
       window.innerWidth < 1024
@@ -20,11 +19,8 @@ export const InteractiveGrid = () => {
       return
     }
 
-    // 2. 尊重使用者的「減少動態效果」設定
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (motionQuery.matches) {
-      return
-    }
+    if (motionQuery.matches) return
 
     const ctx = canvas.getContext('2d', { alpha: true })
     if (!ctx) return
@@ -34,7 +30,10 @@ export const InteractiveGrid = () => {
     let height = 0
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
 
-    // 狀態追蹤
+    // Shader 參數模擬
+    const gridSize = 16 // 網格密度 (類似 uGridMul)
+    const pixelSize = 2.5 // 像素方塊大小 (類似 uDigitSize)
+
     const mouse = { x: -1000, y: -1000 }
     const smoothMouse = { x: -1000, y: -1000 }
     let time = 0
@@ -47,11 +46,22 @@ export const InteractiveGrid = () => {
       ctx.scale(dpr, dpr)
     }
 
+    // 模擬原版的 hash21 隨機函數
+    const hash = (x: number, y: number) => {
+      const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453
+      return n - Math.floor(n)
+    }
+
     const draw = () => {
       ctx.clearRect(0, 0, width, height)
       const isDark = document.documentElement.classList.contains('dark')
 
-      // 初始化滑鼠位置到中間
+      // 顏色定義 (暗色模式像賽博龐克，亮色模式像淡藍色科技風)
+      const baseDark = 'rgba(80, 120, 255, 0.15)'
+      const activeDark = 'rgba(120, 180, 255, 0.8)'
+      const baseLight = 'rgba(100, 150, 255, 0.2)'
+      const activeLight = 'rgba(50, 100, 255, 0.6)'
+
       if (smoothMouse.x === -1000) {
         smoothMouse.x = width / 2
         smoothMouse.y = height / 2
@@ -60,30 +70,82 @@ export const InteractiveGrid = () => {
         smoothMouse.y += (mouse.y - smoothMouse.y) * 0.08
       }
 
-      time += 0.01
+      time += 0.02
 
-      // 繪製滑鼠光暈 (取代原本昂貴的 9 次像素採樣)
-      if (mouse.x > 0) {
-        const gradient = ctx.createRadialGradient(
-          smoothMouse.x, smoothMouse.y, 0,
-          smoothMouse.x, smoothMouse.y, 400
-        )
-        if (isDark) {
-          gradient.addColorStop(0, 'rgba(78, 117, 247, 0.15)')
-          gradient.addColorStop(1, 'rgba(78, 117, 247, 0)')
-        } else {
-          gradient.addColorStop(0, 'rgba(102, 153, 255, 0.1)')
-          gradient.addColorStop(1, 'rgba(102, 153, 255, 0)')
+      // 遍歷網格
+      for (let x = 0; x < width; x += gridSize) {
+        for (let y = 0; y < height; y += gridSize) {
+
+          // 1. 模擬 FBM 波浪起伏 (取代原本複雜的 noise)
+          const waveX = Math.sin(x * 0.01 + time * 2) * Math.cos(y * 0.01 - time)
+          const waveY = Math.cos(x * 0.005 - time * 1.5) * Math.sin(y * 0.015 + time * 1.2)
+          const waveIntensity = (waveX + waveY) * 0.5 // 範圍約 -1 到 1
+
+          // 2. 計算與滑鼠的距離 (漣漪)
+          const dx = x - smoothMouse.x
+          const dy = y - smoothMouse.y
+          const dist = Math.sqrt(dx * dx + dy * dy)
+          const maxDist = 50
+          const mouseInfluence = Math.max(0, 1 - dist / maxDist)
+
+          // 3. 計算最終亮度與大小
+          // 基礎亮度隨波浪起伏，滑鼠靠近時大幅增加
+          let intensity = 0.3 + waveIntensity * 0.2 + mouseInfluence * 1.5
+
+          // 4. 模擬掃描線 (每隔一段時間往下掃)
+          const scanlineY = (time * 50) % height
+          const scanlineDist = Math.abs(y - scanlineY)
+          if (scanlineDist < 20) {
+            intensity += (1 - scanlineDist / 20) * 0.5
+          }
+
+          // 5. 模擬 Glitch (隨機熄滅幾個點)
+          const rand = hash(x, y)
+          // 如果波浪強度太低，或者隨機數觸發，就降低亮度
+          if (waveIntensity < -0.5 && rand > 0.8) {
+            intensity *= 0.2
+          }
+
+          // 6. 根據強度決定大小和顏色
+          if (intensity > 0.1) {
+            let size = pixelSize
+            if (mouseInfluence > 0.1) {
+              // 滑鼠附近：變大、變亮
+              size += mouseInfluence * 1.5
+              ctx.fillStyle = isDark ? activeDark : activeLight
+              ctx.shadowBlur = 10 * mouseInfluence
+              ctx.shadowColor = isDark ? '#4e75f7' : '#3b82f6'
+            } else {
+              // 遠處：基礎大小，透明度隨波浪變化
+              ctx.fillStyle = isDark ? baseDark : baseLight
+              ctx.globalAlpha = Math.max(0.1, intensity)
+              ctx.shadowBlur = 0
+            }
+
+            // 繪製方形像素點 (模擬 digit)
+            ctx.fillRect(x - size / 2, y - size / 2, size, size)
+          }
         }
-        ctx.fillStyle = gradient
-        ctx.fillRect(0, 0, width, height)
       }
 
-      // 繪製科技感掃描線
-      ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.02)'
-      for (let i = 0; i < height; i += 4) {
-        ctx.fillRect(0, (i + time * 20) % height, width, 1)
+      // 重置畫布狀態
+      ctx.globalAlpha = 1
+      ctx.shadowBlur = 0
+
+      // 畫一條全局的掃描光條
+      const scanY = (time * 100) % height
+      const gradient = ctx.createLinearGradient(0, scanY - 50, 0, scanY + 50)
+      if (isDark) {
+        gradient.addColorStop(0, 'rgba(100, 150, 255, 0)')
+        gradient.addColorStop(0.5, 'rgba(100, 150, 255, 0.05)')
+        gradient.addColorStop(1, 'rgba(100, 150, 255, 0)')
+      } else {
+        gradient.addColorStop(0, 'rgba(59, 130, 246, 0)')
+        gradient.addColorStop(0.5, 'rgba(59, 130, 246, 0.05)')
+        gradient.addColorStop(1, 'rgba(59, 130, 246, 0)')
       }
+      ctx.fillStyle = gradient
+      ctx.fillRect(0, scanY - 50, width, 100)
 
       animationFrameId = requestAnimationFrame(draw)
     }
@@ -116,23 +178,12 @@ export const InteractiveGrid = () => {
 
   return (
     <div className="interactive-grid pointer-events-none fixed inset-0 z-[-1]">
-      {/* 靜態網格背景 (交給 CSS 處理，效能極佳) */}
       <div
         ref={containerRef}
         className="absolute inset-0 z-[-3] bg-white transition-colors duration-500 dark:bg-gray-950"
-        style={{
-          backgroundImage: 'linear-gradient(to right, rgba(128,128,128,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(128,128,128,0.05) 1px, transparent 1px)',
-          backgroundSize: '40px 40px',
-        }}
       />
-
-      {/* 遮罩層 */}
-      <div className="absolute inset-0 z-[-2] bg-transparent transition-colors duration-500 dark:bg-gray-950/40 dark:backdrop-blur-[6px]" />
-
-      {/* 邊緣暗角發光 */}
+      <div className="absolute inset-0 z-[-2] bg-transparent transition-colors duration-500 dark:bg-gray-950/40 dark:backdrop-blur-[2px]" />
       <div className="absolute inset-0 z-[-1] bg-[radial-gradient(circle_at_center,transparent_0%,rgba(59,130,246,0.05)_100%)] dark:bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.6)_100%)]" />
-
-      {/* 極輕量 Canvas 動畫 */}
       <canvas ref={canvasRef} className="absolute inset-0 z-[-2] pointer-events-none" />
     </div>
   )
