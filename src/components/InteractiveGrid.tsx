@@ -184,6 +184,7 @@ export const InteractiveGrid = () => {
     const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
     const frameInterval = 1000 / 30
     let lastRenderTime = 0
+    let idleTimer: number | undefined
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     let isAnimating = false
 
@@ -252,6 +253,7 @@ export const InteractiveGrid = () => {
         x: (e.clientX - rect.left) / rect.width,
         y: 1 - (e.clientY - rect.top) / rect.height,
       }
+      syncAnimation()
     }
 
     window.addEventListener('resize', handleResize)
@@ -278,9 +280,18 @@ export const InteractiveGrid = () => {
       renderer.render({ scene })
     }
     const stopAnimation = () => {
+      if (idleTimer !== undefined) {
+        window.clearTimeout(idleTimer)
+        idleTimer = undefined
+      }
       if (!isAnimating) return
       cancelAnimationFrame(rafRef.current)
       isAnimating = false
+    }
+    const scheduleIdleStop = () => {
+      if (idleTimer !== undefined) window.clearTimeout(idleTimer)
+      // 背景動畫閒置一段時間後暫停，滑鼠移動時再恢復繪製。
+      idleTimer = window.setTimeout(stopAnimation, 4000)
     }
     const syncAnimation = () => {
       if (document.hidden || motionQuery.matches) {
@@ -291,6 +302,7 @@ export const InteractiveGrid = () => {
         isAnimating = true
         rafRef.current = requestAnimationFrame(update)
       }
+      scheduleIdleStop()
     }
     document.addEventListener('visibilitychange', syncAnimation)
     motionQuery.addEventListener('change', syncAnimation)
