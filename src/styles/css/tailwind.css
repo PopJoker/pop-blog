@@ -66,10 +66,7 @@
 
     /* 2. 深色模式切換（當 html 具有 .dark 類別時） */
     .dark .prose :is(h1, h2, h3) {
-      background: linear-gradient(135deg, #ffffff 0%, var(--color-primary-300) 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #f3f4f6;
     }
 
     & :where(code):not(pre code) {
